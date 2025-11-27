@@ -1,0 +1,39 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: stream-1
+  cloud:
+    stream:
+      binders:
+        myRabbit1: #绑定器名称，自定义
+          type: rabbit # 指定使用rabbitmq
+          environment:  # 指定rabbitmq的配置
+            spring:
+              rabbitmq:
+                host: 192.168.12.129
+                port: 5672
+                username: admin
+                password: pass
+                virtual-host: /
+      bindings:
+        stream1-output: # 发送消息的输出名称；自定义
+          destination: stream1-destination  #交换机名称 自定义
+          group: stream1-queue #队列名称，自定义
+          content-type: application/json
+          binder: myRabbit1 #绑定绑定器
+        stream1-input:
+          destination: stream2-destination
+          group: stream2-queue
+          content-type: application/json
+          binder: myRabbit1
+        stream1-delay-output:
+            destination: stream1-delay-destination
+            group: stream1-delay-queue
+            content-type: application/json
+            binder: myRabbit1
+      rabbit:
+        bindings:
+          stream1-delay-output:
+            producer:
+              delayed-exchange:  true # 开启延迟交换机

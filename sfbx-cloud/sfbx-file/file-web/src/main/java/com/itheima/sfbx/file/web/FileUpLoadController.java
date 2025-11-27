@@ -1,6 +1,7 @@
 package com.itheima.sfbx.file.web;
 
 import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
+import com.itheima.sfbx.file.handler.aliyun.properties.OssAliyunConfigProperties;
 import com.itheima.sfbx.file.service.IFileService;
 import com.itheima.sfbx.framework.commons.basic.ResponseResult;
 import com.itheima.sfbx.framework.commons.dto.file.FileVO;
@@ -32,7 +33,8 @@ public class FileUpLoadController {
 
     @Autowired
     IFileService fileService;
-
+    @Autowired
+    private OssAliyunConfigProperties ossAliyunConfigProperties;
     /***
      * @description 文件上传-简单上传-前端直接调用
      * @param file 上传对象
@@ -48,7 +50,9 @@ public class FileUpLoadController {
             @RequestParam("file") MultipartFile file,
             FileVO fileVO) throws IOException {
         fileVO.setCompanyNo(SubjectContent.getCompanyNo());
+        fileVO.setBucketName(ossAliyunConfigProperties.getBucketName());
         //构建文件上传对象
+        log.info("fileVO={}",fileVO);
         UploadMultipartFile uploadMultipartFile = UploadMultipartFile
             .builder()
             .originalFilename(file.getOriginalFilename())
@@ -66,6 +70,7 @@ public class FileUpLoadController {
     public ResponseResult<FileVO> initiateMultipartUpload(
             @RequestBody FileVO fileVO){
         fileVO.setCompanyNo(SubjectContent.getCompanyNo());
+        fileVO.setBucketName(ossAliyunConfigProperties.getBucketName());
         //初始化上传Id
         FileVO fileVOResult = fileService.initiateMultipartUpload(fileVO);
         return ResponseResultBuild.successBuild(fileVOResult);

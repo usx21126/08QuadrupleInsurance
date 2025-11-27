@@ -1,0 +1,40 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: stream-2
+  cloud:
+    stream:
+      binders:
+        myRabbit2: #绑定器名称，自定义
+          type: rabbit # 指定使用rabbitmq
+          environment:  # 指定rabbitmq的配置
+            spring:
+              rabbitmq:
+                host: 192.168.12.129
+                port: 5672
+                username: admin
+                password: pass
+                virtual-host: /
+      bindings:
+        stream2-input:
+          destination: stream1-destination
+          group: stream1-queue
+          content-type: application/json
+          binder: myRabbit2
+        stream2-output:
+          destination: stream2-destination
+          group: stream2-queue
+          content-type: application/json
+          binder: myRabbit2
+        stream2-delay-input:
+          destination: stream1-delay-destination
+          group: stream1-delay-queue
+          content-type: application/json
+          binder: myRabbit2
+      rabbit:
+        bindings:
+          stream2-delay-input:
+            consumer:
+              delayed-exchange:  true
+              acknowledge-mode: MANUAL # 手动确认

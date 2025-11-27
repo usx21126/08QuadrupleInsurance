@@ -148,7 +148,7 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements IF
         try {
             QueryWrapper<File> queryWrapper = new QueryWrapper<>();
             LocalDateTime localDateTime =  LocalDateTime.now().minusSeconds(fileDelayTime/1000);
-            queryWrapper.lambda().isNull(File::getBusinessId).lt(File::getCreateTime,localDateTime);
+            queryWrapper.lambda().isNull(File::getBusinessId).lt(File::getCreateTime,localDateTime).ne(File::getBucketName, "itheima-sh-oss");
             return BeanConv.toBeanList(list(queryWrapper), FileVO.class);
         }catch (Exception e){
             log.error("查询文件分页异常：{}", ExceptionsUtil.getStackTraceAsString(e));
